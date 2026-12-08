@@ -80,7 +80,7 @@ pub fn render_desktop_sidebar(
                 .auto_shrink([false, false])
                 .max_height(list_height)
                 .show(ui, |ui| {
-            ui.set_min_width(ui.available_width());
+            ui.set_min_width(ui.available_width() - 2.0); // 테두리 폭만큼 빼지 않으면 사이드바가 계속 넓어짐
             for entry in entries {
                 match entry {
                     SessionNavEntry::Single(sid) => {
@@ -129,7 +129,7 @@ pub fn render_desktop_sidebar(
                             .rounding(Rounding::same(9.0))
                             .inner_margin(egui::Margin::symmetric(8.0, 6.0))
                             .show(ui, |ui| {
-                                ui.set_min_width(ui.available_width());
+                                ui.set_min_width(ui.available_width() - 2.0); // 테두리 폭만큼 빼지 않으면 사이드바가 계속 넓어짐
                                 ui.horizontal(|ui| {
                                     ui.spacing_mut().item_spacing.x = 5.0;
                                     paint_status_badge(ui, any_sending, any_unread, false, palette);
@@ -191,7 +191,7 @@ pub fn render_desktop_sidebar(
                 .rounding(Rounding::same(10.0))
                 .inner_margin(egui::Margin::symmetric(8.0, 6.0))
                 .show(ui, |ui| {
-                    ui.set_min_width(ui.available_width());
+                    ui.set_min_width(ui.available_width() - 2.0); // 테두리 폭만큼 빼지 않으면 사이드바가 계속 넓어짐
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 6.0;
                         paint_inline_icon(ui, IconKind::Plus, 13.0, palette.text_muted);
@@ -264,7 +264,7 @@ fn render_sidebar_session_row(
             .rounding(Rounding::same(9.0))
             .inner_margin(egui::Margin::symmetric(8.0, 5.0))
             .show(ui, |ui| {
-                ui.set_min_width(ui.available_width());
+                ui.set_min_width(ui.available_width() - 2.0); // 테두리 폭만큼 빼지 않으면 사이드바가 계속 넓어짐
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 5.0;
                     paint_status_badge(ui, sending, unread, has_q, palette);
