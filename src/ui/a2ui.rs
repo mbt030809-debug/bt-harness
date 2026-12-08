@@ -36,6 +36,12 @@ pub fn render_a2ui_block(
     collect_components(&parsed, &mut comp_map, &mut root_ids);
 
     if comp_map.is_empty() {
+        // 읽지 못한 형식도 사라지지 않게 원문을 보여준다.
+        ui.add(
+            egui::Label::new(RichText::new(raw_json.trim()).monospace().size(11.5))
+                .selectable(true)
+                .wrap(),
+        );
         return None;
     }
 
@@ -212,6 +218,10 @@ fn collect_components(v: &Value, map: &mut HashMap<String, Value>, order: &mut V
     let Some(obj) = v.as_object() else {
         return;
     };
+    // 표준 형식 {"messages":[{createSurface}, {updateComponents}]}
+    if let Some(messages) = obj.get("messages") {
+        collect_components(messages, map, order);
+    }
     if let Some(upd) = obj.get("updateComponents") {
         collect_components(upd, map, order);
     }
@@ -704,6 +714,14 @@ mod tests {
         set_path(&mut model, "/form/name", json!("bh"));
         let comp = json!({"action":{"event":{"name":"save","context":{"n":{"path":"/form/name"}}}}});
         assert_eq!(action_message(&comp, "x", &model), r#"[A2UI 액션: save] {"n":"bh"}"#);
+    }
+
+    #[test]
+    fn collects_from_messages_wrapper() {
+        let v = json!({"messages":[{"createSurface":{"surfaceId":"s"}},{"updateComponents":{"components":[{"id":"root","component":"Text"}]}}]});
+        let (mut map, mut order) = (HashMap::new(), Vec::new());
+        collect_components(&v, &mut map, &mut order);
+        assert!(map.contains_key("root"));
     }
 
     #[test]
