@@ -10,6 +10,7 @@ pub enum IconKind {
     Mobile,
     Folder,
     FolderOpen,
+    FolderGroup,
     Handoff,
     Orch,
     Shield,
@@ -48,13 +49,13 @@ fn draw_app_icon(painter: &Painter, rect: Rect, kind: IconKind, color: Color32) 
         IconKind::Stop => png!("stop"),
         IconKind::Handoff => png!("handoff"),
         IconKind::Bolt => png!("whip"), // Keep going 버튼
-        IconKind::Folder => png!("folder"),
+        IconKind::FolderGroup => png!("folder"), // 사이드바 폴더 묶음 전용
         IconKind::FolderOpen => png!("folder_open"),
         _ => return false,
     };
     // 폴더는 원본 색 그대로, 나머지는 흰 그림에 요청한 색을 입힌다.
     let tint = match kind {
-        IconKind::Folder | IconKind::FolderOpen => Color32::WHITE,
+        IconKind::FolderGroup | IconKind::FolderOpen => Color32::WHITE,
         _ => color,
     };
     let ctx = painter.ctx();
