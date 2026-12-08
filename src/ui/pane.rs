@@ -463,7 +463,7 @@ pub fn render_session_pane(
                         if icon_button(
                             ui,
                             IconKind::Attach,
-                            30.0,
+                            32.0,
                             palette.text_muted,
                             Color32::TRANSPARENT,
                             "파일 탐색기로 파일 첨부",
@@ -517,8 +517,8 @@ pub fn render_session_pane(
                         if icon_button(
                             ui,
                             IconKind::Bolt,
-                            30.0,
-                            palette.warning,
+                            34.0,
+                            palette.text,
                             Color32::TRANSPARENT,
                             "비어 있으면 'Keep going' 즉시 전송",
                         ) {
@@ -536,7 +536,7 @@ pub fn render_session_pane(
                             && icon_button(
                                 ui,
                                 IconKind::Stop,
-                                30.0,
+                                34.0,
                                 palette.danger,
                                 Color32::TRANSPARENT,
                                 "작업 취소",
@@ -550,9 +550,9 @@ pub fn render_session_pane(
                         if icon_button(
                             ui,
                             IconKind::Send,
-                            30.0,
+                            34.0,
                             if can_send {
-                                palette.primary
+                                palette.text
                             } else {
                                 palette.text_muted.linear_multiply(0.35)
                             },
