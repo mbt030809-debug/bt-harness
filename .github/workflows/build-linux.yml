@@ -44,7 +44,7 @@ jobs:
       - name: Capture GUI debug screenshots on Xvfb
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb scrot fonts-noto-cjk libgl1-mesa-dri libglx-mesa0
+          sudo apt-get install -y xvfb scrot fonts-noto-cjk libgl1-mesa-dri libglx-mesa0 libxkbcommon-x11-0 libxkbcommon0
           sudo chown -R $(id -u):$(id -g) dist && mkdir -p dist/screenshots
           capture() {
             local name="$1"
