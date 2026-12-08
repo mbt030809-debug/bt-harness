@@ -134,7 +134,7 @@ pub fn draw_icon(painter: &Painter, rect: Rect, kind: IconKind, color: Color32) 
             );
             painter.circle_filled(pos2(c.x, phone.bottom() - r * 0.22), sw * 0.55, color);
         }
-        IconKind::Folder | IconKind::FolderOpen => {
+        IconKind::Folder | IconKind::FolderOpen | IconKind::FolderGroup => {
             let body = Rect::from_min_max(
                 pos2(c.x - r * 0.95, c.y - r * 0.45),
                 pos2(c.x + r * 0.95, c.y + r * 0.8),
