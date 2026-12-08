@@ -452,6 +452,8 @@ fn render_component(ui: &mut Ui, id: &str, cx: &mut Cx, depth: usize) {
                         .id(widget_id.with("window"))
                         .open(&mut keep)
                         .collapsible(false)
+                        .pivot(egui::Align2::CENTER_CENTER)
+                        .default_pos(ui.ctx().screen_rect().center())
                         .default_width(380.0)
                         .show(ui.ctx(), |ui| render_component(ui, content, cx, depth + 1));
                     open = keep;
