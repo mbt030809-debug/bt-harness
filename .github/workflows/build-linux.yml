@@ -58,7 +58,7 @@ jobs:
               export MBTA_DEBUG_SPLIT=${split}
               ./dist/mbta-linux &
               PID=\$!
-              sleep 3
+              sleep 6
               scrot dist/screenshots/${name}.png || true
               kill \$PID 2>/dev/null || true
               wait \$PID 2>/dev/null || true
