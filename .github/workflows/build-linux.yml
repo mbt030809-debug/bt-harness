@@ -45,7 +45,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb scrot fonts-noto-cjk libgl1-mesa-dri libglx-mesa0
-          mkdir -p dist/screenshots
+          sudo chown -R $(id -u):$(id -g) dist && mkdir -p dist/screenshots
           capture() {
             local name="$1"
             local layout="$2"
