@@ -38,9 +38,36 @@ jobs:
             cp README.md dist/README.md
             chmod +x dist/mbta-linux
             ls -lh dist/mbta-linux
-            echo "=== Max required GLIBC symbols ==="
             objdump -T dist/mbta-linux | grep -o "GLIBC_[0-9.]*" | sort -Vu | tail -n 10
           '
+
+      - name: Capture GUI debug screenshots on Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb scrot fonts-noto-cjk libgl1-mesa-dri libglx-mesa0
+          mkdir -p dist/screenshots
+          capture() {
+            local name="$1"
+            local layout="$2"
+            local split="$3"
+            local w="$4"
+            local h="$5"
+            xvfb-run -a -s "-screen 0 ${w}x${h}x24" bash -c "
+              export LIBGL_ALWAYS_SOFTWARE=1
+              export MBTA_DEBUG_LAYOUT=${layout}
+              export MBTA_DEBUG_SPLIT=${split}
+              ./dist/mbta-linux &
+              PID=\$!
+              sleep 3
+              scrot dist/screenshots/${name}.png || true
+              kill \$PID 2>/dev/null || true
+              wait \$PID 2>/dev/null || true
+            "
+          }
+          capture debug-desktop desktop single 1240 800
+          capture debug-split desktop horiz 1240 800
+          capture debug-mobile mobile single 480 820
+          ls -lh dist/screenshots/ || true
 
       - name: Upload Linux binary artifact
         uses: actions/upload-artifact@v4
