@@ -277,6 +277,7 @@ fn render_tab_chip(
         .rounding(Rounding::same(9.0))
         .inner_margin(egui::Margin { left: 8.0, right: 8.0, top: 4.0, bottom: if role.is_empty() { 4.0 } else { 2.0 } })
         .show(ui, |ui| {
+          ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
@@ -323,7 +324,6 @@ fn render_tab_chip(
             });
             if !role.is_empty() {
                 // 폴더 세션 탭 아래 역할 (안드로이드 test187·191)
-                ui.vertical_centered(|ui| {
                     ui.add(
                         egui::Label::new(
                             RichText::new(role)
@@ -333,8 +333,8 @@ fn render_tab_chip(
                         )
                         .truncate(),
                     );
-                });
             }
+          });
         });
 
     if del_clicked {

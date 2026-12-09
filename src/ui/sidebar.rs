@@ -278,6 +278,8 @@ fn render_sidebar_session_row(
             .inner_margin(egui::Margin { left: 8.0, right: 8.0, top: 5.0, bottom: if show_role { 3.0 } else { 5.0 } })
             .show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
+                // 바깥이 가로 배치라 역할 줄이 옆으로 붙지 않게 세로로 쌓는다
+                ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 5.0;
@@ -368,6 +370,7 @@ fn render_sidebar_session_row(
                         .truncate(),
                     );
                 }
+                });
             });
         drop_target(ui, row.response.rect, &drag_key, palette, actions);
     });
