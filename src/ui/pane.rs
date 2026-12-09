@@ -349,7 +349,7 @@ pub fn render_session_pane(
                 bottom_reserve += 130.0;
             }
             if worker_question.is_some() {
-                bottom_reserve += 150.0;
+                bottom_reserve += 118.0;
             }
             if !session.queued_prompts.is_empty() {
                 bottom_reserve += 32.0;

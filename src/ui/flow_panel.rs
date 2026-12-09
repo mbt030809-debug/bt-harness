@@ -55,7 +55,8 @@ pub fn layout(chart: &FlowChart) -> (Vec<(FlowStep, Rect)>, Vec2) {
 /// 차트를 그린다. 누른 단계 id 를 돌려줌
 fn draw_chart(ui: &mut Ui, chart: &FlowChart, scale: f32, palette: &Palette, id_salt: &str) -> Option<String> {
     let (nodes, size) = layout(chart);
-    let (rect, _) = ui.allocate_exact_size(size * scale + Vec2::splat(8.0), Sense::hover());
+    // 아래 18px 은 칸을 건너뛰는 선이 지나는 통로
+    let (rect, _) = ui.allocate_exact_size(size * scale + Vec2::new(8.0, 8.0 + 18.0 * scale), Sense::hover());
     let origin = rect.min + Vec2::splat(4.0);
     let at = |r: Rect| Rect::from_min_size(origin + r.min.to_vec2() * scale, r.size() * scale);
     let painter = ui.painter_at(rect);
@@ -68,13 +69,21 @@ fn draw_chart(ui: &mut Ui, chart: &FlowChart, scale: f32, palette: &Palette, id_
             let (from, to) = (at(*pr), at(*r));
             let start = Pos2::new(from.right(), from.center().y);
             let end = Pos2::new(to.left(), to.center().y);
-            let gap_left = to.left() - COL_GAP * scale;
-            let mid_x = gap_left + COL_GAP * scale * (lane % LANES + 1) as f32 / (LANES + 1) as f32;
-            lane += 1;
+            let slot = (lane % LANES + 1) as f32 / (LANES + 1) as f32;
+            let mid_x = to.left() - COL_GAP * scale * (1.0 - slot);
             let st = Stroke::new(1.2, line_col);
-            painter.line_segment([start, Pos2::new(mid_x, start.y)], st);
-            painter.line_segment([Pos2::new(mid_x, start.y), Pos2::new(mid_x, end.y)], st);
-            painter.line_segment([Pos2::new(mid_x, end.y), end], st);
+            let mut pts = vec![start];
+            if to.left() - from.right() > COL_GAP * scale * 1.5 {
+                // 사이에 칸이 있으면 노드를 가로지르지 않게 아래 통로로 돌아간다
+                let x1 = from.right() + COL_GAP * scale * slot;
+                let cy = origin.y + size.y * scale + (4.0 + (lane % LANES) as f32 * 3.0) * scale;
+                pts.extend([Pos2::new(x1, start.y), Pos2::new(x1, cy), Pos2::new(mid_x, cy)]);
+            } else {
+                pts.push(Pos2::new(mid_x, start.y));
+            }
+            pts.extend([Pos2::new(mid_x, end.y), end]);
+            lane += 1;
+            painter.add(egui::Shape::line(pts, st));
             let h = 4.0 * scale;
             painter.add(egui::Shape::convex_polygon(
                 vec![end, Pos2::new(end.x - h, end.y - h), Pos2::new(end.x - h, end.y + h)],

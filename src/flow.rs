@@ -13,7 +13,8 @@ pub const FLOW_STOPPED: &str = "stopped";
 pub const FLOW_ASKING: &str = "asking";
 
 pub const CANCELLED: &str = "⛔ 작업이 취소되었습니다.";
-pub const REPLACED: &str = "↪️ 새 메시지로 대체되었습니다.";
+pub const REPLACED: &str = "↪ 새 메시지로 대체되었습니다.";
+pub const INTERRUPTED: &str = "⛔ 앱이 다시 시작되어 작업이 중단되었습니다.";
 pub const WORKER_BUSY: &str = "⚠️ 이 서브는 다른 작업에 응답 중이라 이번 배분을 보내지 않았습니다(서브 사용 중).";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -612,6 +613,14 @@ pub fn close_folder(content: &str, notice: &str) -> String {
     }
 }
 
+/// 앱이 꺼지며 끝나지 못한 폴더 카드인지 (진행 상태는 저장되지 않으므로 다시 켜면 닫는다)
+pub fn is_open_card(content: &str) -> bool {
+    match extract_plan(content).0 {
+        Some(v) => v.state == "countdown" || v.state == "running",
+        None => content.starts_with("⏳ 폴더 팀원"),
+    }
+}
+
 /// 흐름 차트 날짜 표시 (MM-dd HH:mm, 모르면 빈 글)
 pub fn format_flow_time(ms: i64) -> String {
     use chrono::TimeZone;
@@ -627,6 +636,19 @@ pub fn format_flow_time(ms: i64) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn open_cards_are_closed_after_restart() {
+        use super::*;
+        let item = FolderPlanItem { session_id: "w".into(), title: "w".into(), role: "r".into(), task: "t".into(), status: "running".into(), step_id: String::new() };
+        let card = format!("{}\n\n🔄 팀 세션이 작업 중입니다...", encode_plan(&FolderPlanView { state: "running".into(), summary: String::new(), items: vec![item] }));
+        assert!(is_open_card(&card));
+        assert!(is_open_card("⏳ 폴더 팀원(2개)에게 작업을 배분하는 중..."));
+        let closed = close_folder(&card, INTERRUPTED);
+        assert!(!is_open_card(&closed));
+        assert!(closed.ends_with(INTERRUPTED) && !closed.contains("🔄"));
+        assert!(!is_open_card("종합 보고"));
+    }
+
     use super::*;
 
     fn patch_of(raw: &str) -> FlowPatch {

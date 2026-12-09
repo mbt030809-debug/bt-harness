@@ -176,6 +176,15 @@ pub struct MbtAApp {
 impl MbtAApp {
     pub fn new(settings: AppSettings, ctx: egui::Context) -> Self {
         let mut sessions = load_sessions();
+        // 폴더 오케 진행 상태는 저장되지 않으므로, 끝나지 못한 카드·차트 진행 기록은 중단으로 닫는다
+        for s in sessions.iter_mut().filter(|s| s.is_folder_main) {
+            for m in s.messages.iter_mut().filter(|m| crate::flow::is_open_card(&m.content)) {
+                m.content = crate::flow::close_folder(&m.content, crate::flow::INTERRUPTED);
+            }
+            if let Some(c) = &s.flow_chart {
+                s.flow_chart = Some(c.stop_running("", crate::flow::now_ms()));
+            }
+        }
         if sessions.is_empty() {
             let mut default_s = AgentSession::new("새 대화", &settings.default_work_dir);
             default_s.selected_model = settings.default_model.clone();
