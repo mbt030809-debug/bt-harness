@@ -139,6 +139,10 @@ mod tests {
 
     #[test]
     fn session_worktree_uses_safe_name_and_new_branch() {
+        if Command::new("git").arg("--version").output().is_err() {
+            eprintln!("git 이 없어 건너뜀");
+            return;
+        }
         let base = std::env::temp_dir().join(format!("bh-wt-{}", uuid::Uuid::new_v4().simple()));
         let repo = base.join("repo");
         std::fs::create_dir_all(&repo).unwrap();
