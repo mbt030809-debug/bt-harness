@@ -406,13 +406,17 @@ impl MbtAApp {
                         worker_done.push((session_id.clone(), status, response.clone()));
                     }
                     if let Some(backup) = self.compacting_sessions.remove(&session_id) {
-                        if result_error || response.trim().is_empty() {
-                            let text = format!("요약하지 못해 압축하지 않았습니다. {}", response.trim());
-                            self.notice(&session_id, &text, true);
-                        } else if let Some(s) = self.find_session_mut(&session_id) {
-                            if let Some(next) = s.apply_compaction(&response, &backup) {
+                        // AI 요약을 못 받으면 로컬 요약으로 압축하고 대기열을 이어 간다 (안드로이드와 같음)
+                        let failed = result_error || response.trim().is_empty();
+                        let summary = if failed { "" } else { response.as_str() };
+                        if let Some(s) = self.find_session_mut(&session_id) {
+                            if let Some(next) = s.apply_compaction(summary, &backup) {
                                 next_queued.push((session_id.clone(), next));
                             }
+                        }
+                        if failed {
+                            let text = format!("AI 요약을 받지 못해 로컬 요약으로 압축했습니다. {}", response.trim());
+                            self.notice(&session_id, text.trim(), true);
                         }
                         save_sessions(&self.sessions);
                         continue;
@@ -488,8 +492,18 @@ impl MbtAApp {
                     self.status_lines.remove(&session_id);
                     self.streaming_texts.remove(&session_id);
                     let send_now = self.send_now.remove(&session_id);
-                    // 압축 요청이 실패·중지되면 다음 답이 요약으로 취급되지 않게 표시를 지운다.
-                    self.compacting_sessions.remove(&session_id);
+                    // 압축 요청이 실패하면 로컬 요약으로 압축, 중지하면 압축하지 않는다.
+                    if let Some(backup) = self.compacting_sessions.remove(&session_id) {
+                        if !cancelled {
+                            if let Some(s) = self.find_session_mut(&session_id) {
+                                if let Some(next) = s.apply_compaction("", &backup) {
+                                    next_queued.push((session_id.clone(), next));
+                                }
+                            }
+                            self.notice(&session_id, &format!("AI 요약을 받지 못해 로컬 요약으로 압축했습니다. {}", error), true);
+                            continue;
+                        }
+                    }
                     if self.swallow_failed.remove(&session_id) {
                         continue;
                     }
@@ -665,7 +679,7 @@ impl MbtAApp {
                     return;
                 }
             }
-            let compact_prompt = "지금까지의 대화 핵심 결정사항, 변경 파일, 남은 작업을 간결하게 요약해 주세요. 이 요약으로 새 컨텍스트를 이어갑니다.".to_string();
+            let compact_prompt = crate::model::COMPACT_PROMPT.to_string();
             return self.dispatch_prompt(session_id, compact_prompt, ctx);
         }
 

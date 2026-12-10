@@ -121,7 +121,10 @@ pub fn render_mobile_topbar(
                                                 });
                                             })
                                             .response
-                                            .interact(Sense::click());
+                                            .interact(Sense::click_and_drag());
+                                        let drag_key = format!("f:{}", folder_key);
+                                        crate::ui::sidebar::drag_source(&resp, &drag_key);
+                                        crate::ui::sidebar::drop_target(ui, resp.rect, &drag_key, palette, actions);
                                         if resp.clicked() {
                                             actions.push(AppAction::OpenFolderMain(folder_key.clone()));
                                         }
@@ -258,8 +261,8 @@ fn render_tab_chip(
     let mut select_clicked = false;
     let mut del_clicked = false;
 
-    // 바깥 Frame에 interact(click)를 걸지 않아 내부 x 삭제 버튼 클릭을 가로채지 않음!
-    egui::Frame::none()
+    // 바깥 Frame에 interact(click)를 걸지 않아 내부 x 삭제 버튼 클릭을 가로채지 않음! (끌기만 받음)
+    let chip = egui::Frame::none()
         .fill(bg)
         .stroke(Stroke::new(1.0, border))
         .rounding(Rounding::same(9.0))
@@ -323,7 +326,13 @@ fn render_tab_chip(
                     );
             }
           });
-        });
+        })
+        .response
+        .interact(Sense::drag());
+    // 끌어서 순서 바꾸기 (사이드바와 같은 방식)
+    let drag_key = format!("s:{}", sid);
+    crate::ui::sidebar::drag_source(&chip, &drag_key);
+    crate::ui::sidebar::drop_target(ui, chip.rect, &drag_key, palette, actions);
 
     if del_clicked {
         actions.push(AppAction::DeleteSession(sid.to_string()));
