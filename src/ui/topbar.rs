@@ -260,8 +260,9 @@ fn render_tab_chip(
 
     let mut select_clicked = false;
     let mut del_clicked = false;
+    let drag_key = format!("s:{}", sid);
 
-    // 바깥 Frame에 interact(click)를 걸지 않아 내부 x 삭제 버튼 클릭을 가로채지 않음! (끌기만 받음)
+    // 바깥 Frame에 interact 를 걸지 않아 내부 x 삭제 버튼·제목 클릭을 가로채지 않음!
     let chip = egui::Frame::none()
         .fill(bg)
         .stroke(Stroke::new(1.0, border))
@@ -287,18 +288,18 @@ fn render_tab_chip(
                 } else {
                     title.chars().take(14).collect()
                 };
-                if ui
-                    .add(
-                        egui::Label::new(
-                            RichText::new(short_title)
-                                .size(11.5)
-                                .strong()
-                                .color(text_col),
-                        )
-                        .sense(Sense::click()),
+                // 제목을 누르면 선택, 끌면 순서 바꾸기 (탭 전체에 끌기를 걸면 제목 클릭이 막힘)
+                let title_resp = ui.add(
+                    egui::Label::new(
+                        RichText::new(short_title)
+                            .size(11.5)
+                            .strong()
+                            .color(text_col),
                     )
-                    .clicked()
-                {
+                    .sense(Sense::click_and_drag()),
+                );
+                crate::ui::sidebar::drag_source(&title_resp, &drag_key);
+                if title_resp.clicked() {
                     select_clicked = true;
                 }
 
@@ -327,11 +328,8 @@ fn render_tab_chip(
             }
           });
         })
-        .response
-        .interact(Sense::drag());
-    // 끌어서 순서 바꾸기 (사이드바와 같은 방식)
-    let drag_key = format!("s:{}", sid);
-    crate::ui::sidebar::drag_source(&chip, &drag_key);
+        .response;
+    // 끌어서 순서 바꾸기 (사이드바와 같은 방식): 탭 어디에 놓아도 됨
     crate::ui::sidebar::drop_target(ui, chip.rect, &drag_key, palette, actions);
 
     if del_clicked {
