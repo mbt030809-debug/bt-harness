@@ -667,6 +667,11 @@ impl MbtAApp {
             let Some(s) = self.find_session(session_id) else {
                 return;
             };
+            // 요약할 이전 대화가 없으면 압축하지 않는다 (안드로이드와 같음: 대화 3개 이하)
+            if s.messages.iter().filter(|m| m.role != MessageRole::System && !m.is_imported()).count() <= 3 {
+                self.notice(session_id, "압축할 이전 대화가 부족합니다.", false);
+                return;
+            }
             // 압축은 말풍선을 지우므로 원문부터 저장하고, 저장하지 못하면 압축하지 않는다.
             match backup_transcript(&backup_dir(), &s.title, &s.messages) {
                 Ok(path) => {
