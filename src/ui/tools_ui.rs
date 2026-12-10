@@ -12,6 +12,7 @@ pub enum ToolMsg {
     Quota(Quota),
     GitPanel(GitPanel),
     GitOut(String),
+    GitStatus(crate::git_ops::GitWorkspaceStatus),
     Release(Result<Release, String>),
     Download { key: String, result: Result<String, String> },
 }
@@ -50,7 +51,10 @@ pub fn home() -> PathBuf {
 }
 
 fn downloads_dir() -> PathBuf {
-    dirs::download_dir().filter(|d| d.is_dir()).unwrap_or_else(home)
+    dirs::download_dir()
+        .filter(|d| d.is_dir())
+        .or_else(|| Some(home().join("Downloads")).filter(|d| d.is_dir()))
+        .unwrap_or_else(home)
 }
 
 impl MbtAApp {
@@ -74,6 +78,7 @@ impl MbtAApp {
                     t.git_loading = false;
                     t.git = p;
                 }
+                ToolMsg::GitStatus(st) => self.git_status_cache = st,
                 ToolMsg::GitOut(s) => {
                     t.git_busy = false;
                     t.git_out = s;
@@ -142,6 +147,7 @@ impl MbtAApp {
             };
             let _ = tx.send(ToolMsg::GitOut(format!("{} {}", if ok { "✓" } else { "✕" }, if out.is_empty() { "완료".into() } else { out })));
             let _ = tx.send(ToolMsg::GitPanel(git_panel(&dir)));
+            let _ = tx.send(ToolMsg::GitStatus(crate::git_ops::inspect_git_workspace(&dir)));
             ctx.request_repaint();
         });
     }

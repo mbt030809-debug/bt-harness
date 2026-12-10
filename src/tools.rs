@@ -434,6 +434,18 @@ pub fn extract_file_refs(text: &str, home: &str) -> Vec<FileRef> {
             }
         }
     };
+    // 리눅스에는 브리지 파일 서버가 없으므로 같은 파일이면 localhost 주소보다 로컬 경로를 남긴다
+    for m in file_link.captures_iter(&no_code) {
+        let p = m[2].replace("%20", " ");
+        if ext_end.is_match(&p) {
+            add_local(&p, &mut out, &mut local_names, &localhost_names);
+        }
+    }
+    // 주소 안의 경로를 로컬 파일로 잡지 않게 주소 부분은 뺀다
+    let urls_removed = Regex::new(r"[a-zA-Z]+://\S+").unwrap().replace_all(&no_code, " ");
+    for m in local.captures_iter(&urls_removed) {
+        add_local(&m[1], &mut out, &mut local_names, &localhost_names);
+    }
     for m in md_link.captures_iter(&no_code) {
         let (label, url) = (m[1].trim_start_matches('📎').trim().to_string(), m[2].to_string());
         let base = url.split('?').next().unwrap_or(&url);
@@ -441,20 +453,9 @@ pub fn extract_file_refs(text: &str, home: &str) -> Vec<FileRef> {
             add_url(&url, &label, &mut out, &local_names, &mut localhost_names);
         }
     }
-    for m in file_link.captures_iter(&no_code) {
-        let p = m[2].replace("%20", " ");
-        if ext_end.is_match(&p) {
-            add_local(&p, &mut out, &mut local_names, &localhost_names);
-        }
-    }
     for m in plain_url.find_iter(&no_code) {
         let u = m.as_str().trim_end_matches([' ', '\n', '\t', ')', ']', '>', '"', '\'', ',', ';']);
         add_url(u, "", &mut out, &local_names, &mut localhost_names);
-    }
-    // 마크다운 링크 안의 주소는 이미 위에서 처리했으므로 로컬 경로 검색에서 주소 부분은 뺀다
-    let urls_removed = Regex::new(r"[a-zA-Z]+://\S+").unwrap().replace_all(&no_code, " ");
-    for m in local.captures_iter(&urls_removed) {
-        add_local(&m[1], &mut out, &mut local_names, &localhost_names);
     }
     out.into_iter().map(|(_, r)| r).take(6).collect()
 }
