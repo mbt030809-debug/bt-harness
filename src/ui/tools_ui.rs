@@ -145,7 +145,7 @@ impl MbtAApp {
                 Some(m) => git_commit(&dir, &m),
                 None => git_push(&dir),
             };
-            let _ = tx.send(ToolMsg::GitOut(format!("{} {}", if ok { "✓" } else { "✕" }, if out.is_empty() { "완료".into() } else { out })));
+            let _ = tx.send(ToolMsg::GitOut(format!("{} · {}", if ok { "성공" } else { "실패" }, if out.is_empty() { "완료".into() } else { out })));
             let _ = tx.send(ToolMsg::GitPanel(git_panel(&dir)));
             let _ = tx.send(ToolMsg::GitStatus(crate::git_ops::inspect_git_workspace(&dir)));
             ctx.request_repaint();
@@ -207,7 +207,9 @@ pub fn git_section(app: &mut MbtAApp, ui: &mut Ui, sid: &str, dir: &str, palette
         }
     });
     if !app.tools.git_out.is_empty() {
-        ui.label(RichText::new(&app.tools.git_out).size(11.0).color(palette.warning));
+        // 긴 git 출력은 3줄만 (전체는 마우스를 올리면)
+        let short: Vec<&str> = app.tools.git_out.lines().filter(|l| !l.trim().is_empty()).take(3).collect();
+        ui.label(RichText::new(short.join("\n")).size(11.0).color(palette.warning)).on_hover_text(&app.tools.git_out);
     }
     if g.diff.trim().is_empty() {
         return;
